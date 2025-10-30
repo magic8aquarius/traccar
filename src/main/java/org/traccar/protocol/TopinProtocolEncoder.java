@@ -16,6 +16,7 @@
 package org.traccar.protocol;
 
 import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import org.traccar.BaseProtocolEncoder;
 import org.traccar.Protocol;
@@ -49,6 +50,22 @@ public class TopinProtocolEncoder extends BaseProtocolEncoder {
         return buf;
     }
 
+    private ByteBuf encodeTextCommand(String command) {
+        ByteBuf buf = Unpooled.buffer();
+        buf.writeByte(0x78);
+        buf.writeByte(0x78);
+        buf.writeByte(1 + 1 + 4 + command.length() + 2 + 2); // length
+        buf.writeByte(0x80); // text command protocol
+        buf.writeByte(4 + command.length()); // command length
+        buf.writeInt(0); // server flag
+        buf.writeBytes(command.getBytes(StandardCharsets.US_ASCII));
+        buf.writeShort(0); // message index
+        buf.writeShort(0); // no CRC for Topin
+        buf.writeByte('\r');
+        buf.writeByte('\n');
+        return buf;
+    }
+
     @Override
     protected Object encodeCommand(Command command) {
 
@@ -59,7 +76,33 @@ public class TopinProtocolEncoder extends BaseProtocolEncoder {
                 content.writeCharSequence(command.getString(Command.KEY_PHONE), StandardCharsets.US_ASCII);
                 yield encodeContent(TopinProtocolDecoder.MSG_SOS_NUMBER, content);
             }
-            default -> null;
+            case Command.TYPE_REBOOT_DEVICE -> {
+                content.release();
+                yield encodeTextCommand("RESET#");
+            }
+            case Command.TYPE_FACTORY_RESET -> {
+                yield encodeContent(TopinProtocolDecoder.MSG_FACTORY_RESET, content);
+            }
+            case Command.TYPE_POSITION_SINGLE -> {
+                // Protocol 0x80 is for manual positioning - send empty content
+                yield encodeContent(0x80, content);
+            }
+            case Command.TYPE_CUSTOM -> {
+                String data = command.getString(Command.KEY_DATA);
+                if (data != null && data.matches("^[0-9A-Fa-f]+$")) {
+                    // Hex string - send as-is
+                    byte[] bytes = ByteBufUtil.decodeHexDump(data);
+                    ByteBuf buf = Unpooled.wrappedBuffer(bytes);
+                    content.release();
+                    yield buf;
+                }
+                content.release();
+                yield null;
+            }
+            default -> {
+                content.release();
+                yield null;
+            }
         };
     }
 

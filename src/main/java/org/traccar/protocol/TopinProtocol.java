@@ -30,7 +30,11 @@ public class TopinProtocol extends BaseProtocol {
     public TopinProtocol(Config config) {
         if (!config.getBoolean(Keys.PROTOCOL_DISABLE_COMMANDS.withPrefix(getName()))) {
             setSupportedDataCommands(
-                    Command.TYPE_SOS_NUMBER);
+                    Command.TYPE_SOS_NUMBER,
+                    Command.TYPE_REBOOT_DEVICE,
+                    Command.TYPE_FACTORY_RESET,
+                    Command.TYPE_POSITION_SINGLE,
+                    Command.TYPE_CUSTOM);
         }
         addServer(new TrackerServer(config, getName(), false) {
             @Override
