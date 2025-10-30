@@ -1175,6 +1175,20 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
+     * 1NCE API username (email).
+     */
+    public static final ConfigKey<String> SMS_1NCE_USERNAME = new StringConfigKey(
+            "sms.1nce.username",
+            List.of(KeyType.CONFIG));
+
+    /**
+     * 1NCE API password.
+     */
+    public static final ConfigKey<String> SMS_1NCE_PASSWORD = new StringConfigKey(
+            "sms.1nce.password",
+            List.of(KeyType.CONFIG));
+
+    /**
      * AWS Access Key with SNS permission.
      */
     public static final ConfigKey<String> SMS_AWS_ACCESS = new StringConfigKey(

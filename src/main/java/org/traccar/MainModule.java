@@ -89,6 +89,7 @@ import org.traccar.mail.MailManager;
 import org.traccar.mail.SmtpMailManager;
 import org.traccar.session.cache.CacheManager;
 import org.traccar.sms.HttpSmsClient;
+import org.traccar.sms.Once1nceSmsClient;
 import org.traccar.sms.SmsManager;
 import org.traccar.sms.SnsSmsClient;
 import org.traccar.speedlimit.OverpassSpeedLimitProvider;
@@ -160,6 +161,8 @@ public class MainModule extends AbstractModule {
     public static SmsManager provideSmsManager(Config config, Client client) {
         if (config.hasKey(Keys.SMS_HTTP_URL)) {
             return new HttpSmsClient(config, client);
+        } else if (config.hasKey(Keys.SMS_1NCE_USERNAME)) {
+            return new Once1nceSmsClient(config, client);
         } else if (config.hasKey(Keys.SMS_AWS_REGION)) {
             return new SnsSmsClient(config);
         }
